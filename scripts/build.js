@@ -158,7 +158,11 @@ if (wantExe) {
   const version = execFileSync(exe, ['--version'], { encoding: 'utf8' }).trim();
   if (version !== VERSION) throw new Error(`lotse-bridge.exe meldet Version ${version}, erwartet ${VERSION}.`);
 
-  const ids = manifest.key ? `${idFromKey(manifest.key)}\n` : '';
+  // Erlaubte IDs: aus dem Feld «key» (Entwicklung) und aus bridge/extension-ids.txt (z. B. Chrome Web Store).
+  const listed = fs.existsSync(path.join(BRIDGE, 'extension-ids.txt'))
+    ? fs.readFileSync(path.join(BRIDGE, 'extension-ids.txt'), 'utf8').split(/\r?\n/).map((l) => l.trim()).filter((l) => /^[a-p]{32}$/.test(l))
+    : [];
+  const ids = [...new Set([...(manifest.key ? [idFromKey(manifest.key)] : []), ...listed])].map((i) => `${i}\n`).join('');
   const winZip = path.join(DIST, `lotse-bridge-${VERSION}-windows.zip`);
   fs.writeFileSync(winZip, zip([
     { name: 'lotse-bridge.exe', data: fs.readFileSync(exe) },

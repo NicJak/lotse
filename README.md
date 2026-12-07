@@ -36,10 +36,15 @@ npm test              # Tests: GET-Sperre, OpenAI-Übersetzung, Manifest, Werkze
 npm run build         # Pakete nach dist/
 npm run build:exe     # zusätzlich lotse-bridge.exe (Windows, lädt «postject» per npx)
 npm run icons         # Icons neu erzeugen
+npm run store-images  # Werbekacheln für den Chrome Web Store (braucht Chrome)
 ```
 
 Ein Release entsteht automatisch, wenn ein Tag zur Version in `lotse/manifest.json` gepusht wird,
 z. B. `git tag v0.3.0 && git push origin v0.3.0`. Die GitHub-Action baut, testet und hängt die Pakete an.
+
+## Chrome Web Store
+
+Texte, Begründungen der Berechtigungen, Angaben zum Datenschutz und Werbebilder für den Store-Eintrag liegen in [store/](store/STORE.md).
 
 ## Sicherheit und Datenschutz
 

@@ -189,9 +189,6 @@ Bedrohungsmodell und Meldeweg für Lücken: [../SECURITY.md](../SECURITY.md). We
 
 ## Dateien
 
-Hinweis zum Namen: Die App hiess zwischenzeitlich «Reviewer». Verlauf, Einstellungen und Sicherungen aus dieser Zeit
-funktionieren unverändert weiter, und Sitzungsdateien `reviewer-sitzung-….json` lassen sich weiterhin laden.
-
 | Datei | Zweck |
 |---|---|
 | [manifest.json](manifest.json) | Berechtigungen, Seitenpanel, CSP |

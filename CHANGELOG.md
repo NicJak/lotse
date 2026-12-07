@@ -13,6 +13,12 @@ Sicherheit und Datenschutz:
 - API-Schlüssel optional nur für die Browser-Sitzung speichern.
 - Neu: `SECURITY.md` (Meldeweg, Bedrohungsmodell) und `PRIVACY.md` (welche Daten wohin gehen).
 
+Chrome Web Store:
+
+- Store-Texte, Begründungen der Berechtigungen und Datenschutz-Angaben in `store/STORE.md`, Werbekacheln mit `npm run store-images`.
+- `bridge/extension-ids.txt`: weitere erlaubte Extension-IDs (z. B. aus dem Store) für die MCP-Brücke, landen auch im Windows-Paket.
+- Der alte Name «Reviewer» ist überall durch «Lotse» ersetzt.
+
 ## 0.3.0 – 2026-12-07
 
 - Icons (16/32/48/128 px), erzeugt mit `scripts/make-icons.js`.

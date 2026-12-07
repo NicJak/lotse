@@ -1,4 +1,4 @@
-﻿# install.ps1 – registriert die Reviewer-MCP-Brücke für Chrome und Edge (nur für den aktuellen Windows-Benutzer).
+﻿# install.ps1 – registriert die Lotse-MCP-Brücke für Chrome und Edge (nur für den aktuellen Windows-Benutzer).
 #
 #   Installieren:            powershell -ExecutionPolicy Bypass -File .\install.ps1
 #   Mit Store-/Firmen-ID:    powershell -ExecutionPolicy Bypass -File .\install.ps1 -ExtensionId abcdefghijklmnopabcdefghijklmnop
@@ -95,7 +95,7 @@ if ($BridgeExe) {
 
 $hostManifest = [ordered]@{
   name            = $HostName
-  description     = 'Reviewer MCP-Bruecke (nur lesende Werkzeuge)'
+  description     = 'Lotse MCP-Bruecke (nur lesende Werkzeuge)'
   path            = $hostPath
   type            = 'stdio'
   allowed_origins = @($ids | ForEach-Object { "chrome-extension://$_/" })
@@ -115,14 +115,14 @@ $jsonCmd    = $mcpCommand.Replace('\', '\\')
 $jsonArgs   = ($mcpArgs | ForEach-Object { "`"$($_.Replace('\', '\\'))`"" }) -join ', '
 
 Write-Host ''
-Write-Host 'Reviewer-Brücke installiert.' -ForegroundColor Green
+Write-Host 'Lotse-Brücke installiert.' -ForegroundColor Green
 Write-Host "  Betriebsart:    $mode"
 Write-Host "  Extension-IDs:  $($ids -join ', ')"
 Write-Host "  Host-Manifest:  $manifestPath"
 Write-Host ''
 Write-Host 'Nächste Schritte:' -ForegroundColor Yellow
-Write-Host '  1. In chrome://extensions die Reviewer-Extension neu laden.'
-Write-Host '  2. In den Reviewer-Einstellungen «MCP-Brücke aktivieren» einschalten. Das Symbol zeigt dann «MCP».'
+Write-Host '  1. In chrome://extensions die Lotse-Extension neu laden.'
+Write-Host '  2. In den Lotse-Einstellungen «MCP-Brücke aktivieren» einschalten. Das Symbol zeigt dann «MCP».'
 Write-Host '  3. MCP-Server in Claude eintragen:'
 Write-Host ''
 Write-Host '     Claude Code:' -ForegroundColor Cyan
