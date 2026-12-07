@@ -621,51 +621,14 @@ function callLLM(cfg, req) {
   return cfg.provider === 'openai' ? callOpenAI(cfg, req) : callClaude(cfg, req);
 }
 
-function toOpenAIMessages(system, msgs) {
-  const out = [{ role: 'system', content: system }];
-  for (const m of msgs) {
-    if (typeof m.content === 'string') { out.push({ role: m.role, content: m.content }); continue; }
-    if (m.role === 'assistant') {
-      const text = m.content.filter((b) => b.type === 'text').map((b) => b.text).join('\n');
-      const calls = m.content.filter((b) => b.type === 'tool_use').map((b) => ({
-        id: b.id, type: 'function',
-        function: { name: b.name, arguments: b._rawArgs ?? JSON.stringify(b.input ?? {}) }
-      }));
-      const msg = { role: 'assistant', content: text || null };
-      if (calls.length) msg.tool_calls = calls;
-      out.push(msg);
-      continue;
-    }
-    // user-Nachricht mit tool_result-Blöcken → je eine role:"tool"-Nachricht.
-    // Bilder sind in Tool-Antworten nicht überall erlaubt → als nachfolgende user-Nachricht.
-    const images = [];
-    const notes = [];
-    for (const b of m.content) {
-      if (b.type === 'text') { notes.push(b.text); continue; }
-      if (b.type !== 'tool_result') continue;
-      let text;
-      if (Array.isArray(b.content)) {
-        text = 'Screenshot folgt in der nächsten Nachricht.';
-        for (const c of b.content) {
-          if (c.type === 'image') images.push({ type: 'image_url', image_url: { url: `data:${c.source.media_type};base64,${c.source.data}` } });
-        }
-      } else {
-        text = String(b.content);
-      }
-      out.push({ role: 'tool', tool_call_id: b.tool_use_id, content: text });
-    }
-    if (images.length) out.push({ role: 'user', content: [{ type: 'text', text: 'Screenshot des aktiven Tabs:' }, ...images] });
-    if (notes.length) out.push({ role: 'user', content: notes.join('\n') });
-  }
-  return out;
-}
+// Übersetzung ins/aus dem OpenAI-Format: siehe llm-openai.js (LotseOpenAI).
 
 async function callOpenAI(cfg, req) {
   const body = {
     model: req.model,
     max_tokens: 16000,
-    messages: toOpenAIMessages(req.system, req.messages),
-    tools: req.tools.map((t) => ({ type: 'function', function: { name: t.name, description: t.description, parameters: t.input_schema } }))
+    messages: LotseOpenAI.toOpenAIMessages(req.system, req.messages),
+    tools: LotseOpenAI.toOpenAITools(req.tools)
   };
   if (req.noTools) body.tool_choice = 'none';
   const headers = { 'content-type': 'application/json' };
@@ -683,23 +646,7 @@ async function callOpenAI(cfg, req) {
   }
   const choice = data.choices?.[0];
   if (!choice) throw new Error('Unerwartete Antwort vom Gateway (keine choices).');
-  const msg = choice.message || {};
-
-  // Zurück ins interne Format übersetzen.
-  const content = [];
-  const text = typeof msg.content === 'string' ? msg.content
-    : Array.isArray(msg.content) ? msg.content.map((c) => c.text || '').join('') : '';
-  if (text) content.push({ type: 'text', text });
-  for (const tc of msg.tool_calls || []) {
-    let input, parseError;
-    try { input = JSON.parse(tc.function?.arguments || '{}'); }
-    catch { input = {}; parseError = true; }
-    content.push({ type: 'tool_use', id: tc.id, name: tc.function?.name, input, _rawArgs: tc.function?.arguments, _parseError: parseError });
-  }
-  const hasTools = content.some((b) => b.type === 'tool_use');
-  const map = { tool_calls: 'tool_use', length: 'max_tokens', content_filter: 'refusal' };
-  const stop_reason = hasTools ? 'tool_use' : (map[choice.finish_reason] || 'end_turn');
-  return { content, stop_reason };
+  return LotseOpenAI.fromOpenAIChoice(choice);
 }
 
 async function callClaude(cfg, req) {

@@ -1,0 +1,41 @@
+name: Release
+
+# Ein Release entsteht durch einen Tag, der zur Version in lotse/manifest.json passt:
+#   git tag v0.2.0 && git push origin v0.2.0
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Tag und Manifest-Version vergleichen
+        shell: bash
+        run: |
+          v=$(node -p "require('./lotse/manifest.json').version")
+          if [ "v$v" != "$GITHUB_REF_NAME" ]; then
+            echo "Tag $GITHUB_REF_NAME passt nicht zur Manifest-Version $v"; exit 1
+          fi
+
+      - name: Pakete bauen (inkl. lotse-bridge.exe)
+        run: node scripts/build.js --exe
+
+      - name: Tests
+        run: node --test "test/*.test.js"
+
+      - name: GitHub-Release erstellen
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.zip dist/*.js dist/SHA256SUMS.txt \
+            --title "Lotse $GITHUB_REF_NAME" --generate-notes

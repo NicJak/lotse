@@ -1,0 +1,13 @@
+{
+  "name": "lotse",
+  "private": true,
+  "description": "Read-only Browser-Assistent (Chrome-Extension) mit MCP-Brücke für Claude",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test \"test/*.test.js\"",
+    "build": "node scripts/build.js",
+    "build:exe": "node scripts/build.js --exe",
+    "icons": "node scripts/make-icons.js"
+  }
+}

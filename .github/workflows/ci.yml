@@ -1,0 +1,29 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Syntax aller Scripts
+        shell: bash
+        run: for f in lotse/*.js bridge/*.js scripts/*.js; do node --check "$f"; done
+      - name: Build
+        run: node scripts/build.js
+      - name: Tests
+        run: node --test "test/*.test.js"

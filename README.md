@@ -13,6 +13,34 @@ durch die Seite führt. Klicken, Tippen und Absenden machst immer du selbst.
 3. In den Einstellungen ein OpenAI-kompatibles Gateway oder einen Anthropic-API-Schlüssel eintragen,
    oder die MCP-Brücke aktivieren (siehe [lotse/README.md](lotse/README.md)).
 
+## Releases
+
+Fertige Pakete liegen unter [Releases](https://github.com/NicJak/lotse/releases):
+
+| Datei | Wofür |
+|---|---|
+| `lotse-extension-<version>.zip` | Extension für Chrome Web Store, Edge Add-ons oder Firmenverteilung |
+| `lotse-bridge-<version>-windows.zip` | MCP-Brücke für Windows: `lotse-bridge.exe` (kein Node.js nötig) und `install.ps1` |
+| `lotse-bridge-<version>.js` | MCP-Brücke als einzelne Datei für `node` (alle Plattformen) |
+| `SHA256SUMS.txt` | Prüfsummen |
+
+Wird die Extension aus dem Store oder als signiertes Firmen-CRX installiert, hat sie eine andere ID.
+Diese beim Installieren der Brücke angeben: `install.ps1 -ExtensionId <id>`.
+
+## Entwicklung
+
+Ohne Abhängigkeiten, nur Node.js ab Version 22:
+
+```
+npm test              # Tests: GET-Sperre, OpenAI-Übersetzung, Manifest, Werkzeuge, MCP-Brücke Ende-zu-Ende
+npm run build         # Pakete nach dist/
+npm run build:exe     # zusätzlich lotse-bridge.exe (Windows, lädt «postject» per npx)
+npm run icons         # Icons neu erzeugen
+```
+
+Ein Release entsteht automatisch, wenn ein Tag zur Version in `lotse/manifest.json` gepusht wird,
+z. B. `git tag v0.3.0 && git push origin v0.3.0`. Die GitHub-Action baut, testet und hängt die Pakete an.
+
 ## Lizenz
 
 [MIT](LICENSE): frei verwendbar, veränderbar und weitergebbar, auch kommerziell. Bedingung ist nur, dass der Lizenzhinweis erhalten bleibt.
