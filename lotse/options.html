@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lotse – Einstellungen</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <style>
+    body { display: block; max-width: 560px; margin: 0 auto; padding: 24px 16px; }
+    h1 { font-size: 20px; display: flex; align-items: center; gap: 8px; }
+    label { display: block; font-weight: 600; margin: 18px 0 6px; }
+    input, select, textarea {
+      width: 100%; font: inherit; color: var(--text); background: var(--surface);
+      border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
+    }
+    textarea { min-height: 120px; resize: vertical; }
+    input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+    .help { font-size: 12px; color: var(--muted); margin-top: 4px; }
+    .save { margin-top: 20px; }
+    #saved { margin-left: 10px; color: var(--muted); }
+    .box { margin-top: 28px; background: var(--surface); border-radius: 10px; padding: 4px 14px; font-size: 13px; }
+  </style>
+  <script src="guard.js"></script>
+</head>
+<body>
+  <h1><span class="dot"></span> Lotse – Einstellungen</h1>
+
+  <label for="provider">Anbieter</label>
+  <select id="provider">
+    <option value="openai">OpenAI-kompatibles Gateway (z. B. Firmen-Proxy, LiteLLM)</option>
+    <option value="anthropic">Anthropic API direkt</option>
+  </select>
+
+  <div id="openaiFields">
+    <label for="baseUrl">Basis-URL des Gateways</label>
+    <input id="baseUrl" type="url" spellcheck="false" placeholder="https://llm-gateway.example.com/v1">
+    <div class="help">Lotse ruft <code>&lt;Basis-URL&gt;/chat/completions</code> per POST auf – das ist der einzige erlaubte POST-Endpunkt. Der Verbindungstest nutzt <code>GET &lt;Basis-URL&gt;/models</code>.</div>
+
+    <label for="authHeader">Authentifizierung</label>
+    <select id="authHeader">
+      <option value="bearer">Authorization: Bearer &lt;Schlüssel&gt; (Standard)</option>
+      <option value="api-key">api-key: &lt;Schlüssel&gt; (z. B. Azure)</option>
+    </select>
+  </div>
+
+  <label for="apiKey">API-Schlüssel</label>
+  <input id="apiKey" type="password" autocomplete="off" spellcheck="false">
+  <div class="help">Wird nur lokal in diesem Browser gespeichert (chrome.storage.local) und ausschliesslich an den gewählten Anbieter gesendet.</div>
+
+  <label for="model">Modell</label>
+  <input id="model" list="modelList" spellcheck="false" placeholder="z. B. claude-opus-5-5 – Name wie im Gateway">
+  <datalist id="modelList">
+    <option value="claude-opus-5-5"></option>
+    <option value="claude-sonnet-5-5"></option>
+    <option value="claude-haiku-5-5"></option>
+  </datalist>
+  <div class="help">Beim Gateway exakt den Namen verwenden, den es anbietet (Verbindungstest zeigt die Liste). Das Modell muss Tool-Aufrufe (function calling) unterstützen; für Screenshots auch Bilder.</div>
+  <div style="margin-top:8px"><button id="test" type="button">Verbindung testen</button> <span id="testResult" class="help"></span></div>
+
+  <label for="researchModel">Recherche-Modell (optional, günstiger)</label>
+  <input id="researchModel" list="modelList" spellcheck="false" placeholder="leer = aus · z. B. claude-haiku-5-5">
+  <div class="help">Ist hier ein Modell eingetragen, gibt das Hauptmodell das Sammeln (Seiten durchgehen, Links folgen, Dokumentation lesen) an dieses günstigere Modell ab und erhält nur dessen Bericht. Analyse und Gespräch bleiben beim Hauptmodell. Gleicher Anbieter und Schlüssel wie oben.</div>
+
+  <label for="maxSteps">Schritte pro Nachricht</label>
+  <input id="maxSteps" type="number" min="5" max="500" step="5">
+  <div class="help">So viele Runden (Seite lesen, Links folgen, markieren …) darf Claude pro Nachricht machen, bevor Lotse anhält und «Weiter» anbietet. Schutz vor Endlosschleifen und unerwarteten Kosten. Standard: 100. Recherche-Aufträge zählen als ein Schritt.</div>
+
+  <div id="effortField">
+  <label for="effort">Denkaufwand</label>
+  <select id="effort">
+    <option value="low">Niedrig – schnelle Antworten</option>
+    <option value="medium">Mittel (Standard)</option>
+    <option value="high">Hoch – gründliche Reviews</option>
+  </select>
+  </div>
+
+  <label for="extraPrompt">Eigene Zusatz-Anweisungen (optional)</label>
+  <textarea id="extraPrompt" placeholder="z. B. Prüfe Intune gegen die Microsoft-Sicherheitsbaseline und die CIS-Benchmarks. Unsere Geräte sind ausschliesslich Windows 11."></textarea>
+  <div class="help">Wird an die Grund-Anweisungen von Lotse angehängt (Rechercheablauf, Markieren statt Klicken, Sicherheitsregeln). Die Grenzen bleiben bestehen: Lotse kann auch mit diesen Anweisungen nichts ändern oder absenden.</div>
+
+  <div class="save"><button id="save" class="primary">Speichern</button><span id="saved"></span></div>
+
+  <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="saveHistory" style="width:auto"> Verlauf bisheriger Reviews speichern</label>
+  <div class="help">Gespeichert wird nur, was im Chat sichtbar ist (Fragen, Antworten, Schritte) – lokal in diesem Browser, unverschlüsselt, höchstens 500 Reviews. Bleibt über Neustarts erhalten, geht aber beim Entfernen der Extension verloren. Ansehen, herunterladen, sichern, wiederherstellen und löschen im Panel über 🕘. Bei vertraulichen Reviews ausschalten.</div>
+
+  <div class="help" style="margin-top:14px">Gelernte Portal-Links (nur lokal in diesem Browser): <span id="catalogCount">–</span> <button id="catalogClear" type="button">Löschen</button></div>
+
+  <h2 style="font-size:16px;margin-top:32px">MCP-Brücke für Claude Desktop / Claude Code</h2>
+  <div class="help" style="font-size:13px">Damit nutzt Claude Desktop oder Claude Code mit deinem Claude-Abo die lesenden Lotse-Werkzeuge in diesem Browser. Dafür ist kein API-Schlüssel nötig. Einmalig vorher <code>bridge\install.ps1</code> ausführen (siehe README).</div>
+  <label style="display:flex;align-items:center;gap:8px;font-weight:600">
+    <input id="mcpEnabled" type="checkbox" style="width:auto"> MCP-Brücke aktivieren
+  </label>
+  <div id="bridgeStatus" class="help"></div>
+  <div class="box" style="margin-top:12px">
+    <p><strong>Letzte Aufrufe über MCP</strong></p>
+    <ul id="mcpLog" style="padding-left:18px;font-size:12px"></ul>
+  </div>
+
+  <div class="box">
+    <p><strong>Sicherheitsmodell</strong></p>
+    <p>Lotse kann Seiten lesen, Screenshots ansehen, URLs per HTTP GET abrufen (ohne Cookies) und Elemente hervorheben. Klicken, Tippen und Absenden gibt es im Code nicht. In Admin-Portalen (Intune, Entra, Azure) folgt Lotse Links selbst, nur innerhalb derselben Seite und nie bei Mustern wie logout, delete oder confirm. Jede andere Seite öffnet Lotse nur, wenn du einem Vorschlag ausdrücklich zustimmst. Jede Anfrage ausser GET wird doppelt blockiert – im Script und durch eine Browser-Regel. Einzige Ausnahme: der POST an den hier eingestellten LLM-Endpunkt.</p>
+  </div>
+
+  <script src="models.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>

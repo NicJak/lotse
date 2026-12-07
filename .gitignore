@@ -1,0 +1,17 @@
+# Schlüssel und Pakete nie einchecken
+*.pem
+*.crx
+*.zip
+
+# Abhängigkeiten / Build
+node_modules/
+dist/
+
+# Lokale Arbeitsdateien
+*.patch
+*.bak*
+
+# System
+Thumbs.db
+desktop.ini
+.DS_Store

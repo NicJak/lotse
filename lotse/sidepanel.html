@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lotse</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <script src="guard.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <strong>Lotse</strong>
+      <span class="badge" title="Dieses Plugin führt ausschliesslich HTTP-GET-Anfragen aus. Es klickt und sendet nichts ab; Text trägt es nur ein, wenn du einen Vorschlag per Klick übernimmst.">nur&nbsp;GET</span>
+    </div>
+    <div class="actions">
+      <button id="exportMd" class="icon" title="Bericht herunterladen, Sitzung speichern oder laden" aria-haspopup="menu">⬇</button>
+      <button id="historyBtn" class="icon" title="Bisherige Reviews">🕘</button>
+      <button id="newChat" class="icon" title="Neuer Chat">＋</button>
+      <button id="settings" class="icon" title="Einstellungen">⚙</button>
+    </div>
+  </header>
+  <div id="dlMenu" role="menu" hidden>
+    <button type="button" id="dlReport" role="menuitem"><strong>Bericht</strong> (Markdown)<span>Ergebnis zum Lesen und Weitergeben</span></button>
+    <button type="button" id="dlSession" role="menuitem"><strong>Sitzung speichern</strong> (vollständig)<span>Alles inkl. Seiteninhalte und Screenshots – zum späteren Weiterarbeiten</span></button>
+    <button type="button" id="loadSession" role="menuitem"><strong>Sitzung laden …</strong><span>Gespeicherte Sitzung öffnen und weiterarbeiten</span></button>
+  </div>
+  <input type="file" id="sessionFile" accept=".json,application/json" hidden>
+  <div id="binding"><span id="bindingText"></span><button type="button" id="rebind" hidden title="Den Chat ab jetzt an den Tab binden, den du gerade offen hast">An diesen Tab binden</button></div>
+
+  <main id="log" aria-live="polite">
+    <div class="hint">
+      <p><strong>Was ich kann:</strong> die Seite lesen, in der du den Chat startest (der Chat bleibt an diesen Tab gebunden), Screenshots ansehen, Seiten per GET abrufen und dir Schritt für Schritt zeigen, wo du klicken oder etwas eintragen musst.</p>
+      <p><strong>Was ich nie tue:</strong> klicken, selbst tippen, Formulare absenden oder Daten senden. Das machst immer du. Für Such- und Textfelder schlage ich dir Text vor, den du per Klick übernimmst. In Admin-Portalen wie Intune folge ich Links selbst, damit du weniger klicken musst. Andere Seiten öffne ich nur, wenn du meinem Vorschlag zustimmst.</p>
+      <p class="examples">Probier z.&nbsp;B.: <em>«Prüfe dieses Formular auf fehlende Pflichtfelder»</em> · <em>«Wie kündige ich hier mein Abo?»</em> · <em>«Review diesen Pull Request»</em></p>
+    </div>
+  </main>
+
+  <section id="history" hidden aria-live="polite"></section>
+
+  <div id="offer" hidden aria-live="polite"></div>
+  <div id="marksBar" hidden aria-live="polite"><span>Markierung im Tab ausgeblendet.</span><button type="button" id="marksShow" class="primary">Markierung wieder einblenden</button><button type="button" id="marksClose" class="icon" title="Hinweis schliessen">✕</button></div>
+
+  <form id="composer">
+    <textarea id="input" rows="2" placeholder="Frag mich etwas zur aktuellen Seite …"></textarea>
+    <div class="row">
+      <span id="status"></span>
+      <select id="modelPicker" title="Modell für die nächste Nachricht" aria-label="Modell"></select>
+      <button type="button" id="stop" hidden>Stopp</button>
+      <button type="submit" id="send">Senden</button>
+    </div>
+  </form>
+
+  <script src="tools.js"></script>
+  <script src="models.js"></script>
+  <script src="history.js"></script>
+  <script src="markdown.js"></script>
+  <script src="session.js"></script>
+  <script src="sidepanel.js"></script>
+</body>
+</html>

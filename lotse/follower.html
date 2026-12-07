@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lotse</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <script src="guard.js"></script>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <span class="dot"></span>
+      <strong>Lotse</strong>
+      <span class="badge" title="Dieses Plugin führt ausschliesslich HTTP-GET-Anfragen aus.">nur&nbsp;GET</span>
+    </div>
+  </header>
+  <div id="binding"><span id="bindingText">Diesen Tab hat Lotse für den Chat in «<span id="ownerTitle">…</span>» geöffnet.</span><button type="button" id="toChat">Zum Chat-Tab</button></div>
+
+  <main id="log" aria-live="polite">
+    <div class="hint"><p>Der Chat läuft im ursprünglichen Tab weiter. Hier siehst du ihn mit und kannst antworten.</p></div>
+  </main>
+
+  <div id="orphan" hidden class="hint" style="margin:0 12px 8px">
+    <p>Der ursprüngliche Chat-Tab ist geschlossen.</p>
+    <p><button type="button" id="ownChat" class="primary">Hier einen neuen Chat starten</button></p>
+  </div>
+
+  <form id="composer">
+    <textarea id="input" rows="2" placeholder="Nachricht an Lotse …"></textarea>
+    <div class="row">
+      <span id="status"></span>
+      <button type="submit" id="send">Senden</button>
+    </div>
+  </form>
+
+  <script src="markdown.js"></script>
+  <script src="follower.js"></script>
+</body>
+</html>

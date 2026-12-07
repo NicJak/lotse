@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lotse – Freigabe</title>
+  <link rel="stylesheet" href="sidepanel.css">
+  <style>
+    body { display: block; padding: 16px; }
+    h1 { font-size: 16px; margin: 0 0 8px; display: flex; align-items: center; gap: 8px; }
+    .approval { margin-top: 10px; }
+    #src { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
+    #reason:empty { display: none; }
+    #reason { margin-bottom: 6px; }
+  </style>
+  <script src="guard.js"></script>
+</head>
+<body>
+  <h1><span class="dot"></span> <span id="title"></span></h1>
+  <div id="src"></div>
+  <div class="approval">
+    <div id="reason"></div>
+    <div id="intro"></div>
+    <code id="url"></code>
+    <div id="warn" style="margin-top:6px"></div>
+    <div class="buttons" id="buttons"></div>
+  </div>
+  <script src="approve.js"></script>
+</body>
+</html>
