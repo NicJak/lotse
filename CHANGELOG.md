@@ -1,5 +1,18 @@
 # Changelog
 
+## Unveröffentlicht
+
+Sicherheit und Datenschutz:
+
+- **Links selbst folgen** ist jetzt eine einstellbare Domainliste, für neue Installationen leer. Bisher folgte Lotse in den Microsoft-Admin-Portalen immer selbst (mit dem Login der Person). Wer von 0.3.x aktualisiert, behält diese Portale in der Liste.
+- **Sperrliste:** Auf diesen Domains liest Lotse nichts, macht keine Screenshots, ruft nichts ab und öffnet nichts. Voreingestellt: Webmail, Passwort-Manager, Zahlungsdienste.
+- **Schutz prüfen** in den Einstellungen testet beide Netzwerk-Sperren, auch die Browser-Regel allein.
+- Die Browser-Regel gilt jetzt für alle Seiten der Extension, auch für Einstellungen und Freigabe-Fenster.
+- Das Content Script läuft nicht mehr auf jeder Seite, sondern wird nur bei Bedarf eingefügt.
+- Berechtigung `unlimitedStorage` entfernt. Der Verlauf ist auf 6 MB begrenzt und wird standardmässig nach 30 Tagen gelöscht (einstellbar).
+- API-Schlüssel optional nur für die Browser-Sitzung speichern.
+- Neu: `SECURITY.md` (Meldeweg, Bedrohungsmodell) und `PRIVACY.md` (welche Daten wohin gehen).
+
 ## 0.3.0 – 2026-12-07
 
 - Icons (16/32/48/128 px), erzeugt mit `scripts/make-icons.js`.

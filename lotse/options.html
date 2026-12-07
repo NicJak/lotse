@@ -14,6 +14,9 @@
       border: 1px solid var(--border); border-radius: 8px; padding: 8px 10px;
     }
     textarea { min-height: 120px; resize: vertical; }
+    textarea.hosts { min-height: 90px; font-family: ui-monospace, Consolas, monospace; font-size: 12px; }
+    label.check { display: flex; align-items: center; gap: 8px; font-weight: 400; margin-top: 8px; }
+    label.check input { width: auto; }
     input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
     .help { font-size: 12px; color: var(--muted); margin-top: 4px; }
     .save { margin-top: 20px; }
@@ -45,7 +48,8 @@
 
   <label for="apiKey">API-Schlüssel</label>
   <input id="apiKey" type="password" autocomplete="off" spellcheck="false">
-  <div class="help">Wird nur lokal in diesem Browser gespeichert (chrome.storage.local) und ausschliesslich an den gewählten Anbieter gesendet.</div>
+  <label class="check"><input type="checkbox" id="keySessionOnly"> Schlüssel nur bis zum Schliessen des Browsers merken</label>
+  <div class="help">Der Schlüssel wird ausschliesslich an den gewählten Anbieter gesendet. Standard: unverschlüsselt im Profil dieses Browsers gespeichert (chrome.storage.local). Mit dem Häkchen liegt er nur im Arbeitsspeicher (chrome.storage.session) und muss nach jedem Browser-Neustart neu eingetragen werden. Am besten einen eigenen Schlüssel mit Ausgabenlimit verwenden.</div>
 
   <label for="model">Modell</label>
   <input id="model" list="modelList" spellcheck="false" placeholder="z. B. claude-opus-5-5 – Name wie im Gateway">
@@ -78,18 +82,37 @@
   <textarea id="extraPrompt" placeholder="z. B. Prüfe Intune gegen die Microsoft-Sicherheitsbaseline und die CIS-Benchmarks. Unsere Geräte sind ausschliesslich Windows 11."></textarea>
   <div class="help">Wird an die Grund-Anweisungen von Lotse angehängt (Rechercheablauf, Markieren statt Klicken, Sicherheitsregeln). Die Grenzen bleiben bestehen: Lotse kann auch mit diesen Anweisungen nichts ändern oder absenden.</div>
 
+  <h2 style="font-size:16px;margin-top:32px">Datenschutz und Sicherheit</h2>
+
+  <label for="blockedHosts">Sperrliste: hier liest Lotse nichts</label>
+  <textarea id="blockedHosts" class="hosts" spellcheck="false"></textarea>
+  <div class="help">Eine Domain pro Zeile, <code>*.example.com</code> gilt auch für alle Subdomains. Auf diesen Seiten liest Lotse keinen Text, macht keine Screenshots, ruft nichts per GET ab und öffnet sie nicht. Voreingestellt sind Webmail, Passwort-Manager und Zahlungsdienste; trag dein E-Banking und andere heikle Seiten selbst ein. <button id="blockedDefault" type="button">Standardliste wiederherstellen</button></div>
+
+  <label for="autoFollowHosts">Links selbst folgen (ohne Rückfrage)</label>
+  <textarea id="autoFollowHosts" class="hosts" spellcheck="false" placeholder="leer = Lotse folgt keinem Link selbst, sondern schlägt ihn vor"></textarea>
+  <div class="help">Auf diesen Domains (nur https) darf Lotse Links innerhalb derselben Seite selbst öffnen, damit es dich nicht durch jedes Menü klicken lassen muss. <strong>Das ist eine normale Navigation mit deinem Login</strong> – nur GET, und nie bei Links wie logout, delete oder confirm, aber eben angemeldet. Überall sonst schlägt Lotse Links nur vor. <button id="msAdmin" type="button">Microsoft-Admin-Portale einfügen</button></div>
+
+  <label for="historyDays">Verlauf automatisch löschen nach … Tagen</label>
+  <input id="historyDays" type="number" min="0" max="3650" step="1">
+  <div class="help">0 = nie automatisch löschen. Standard: 30 Tage.</div>
+
   <div class="save"><button id="save" class="primary">Speichern</button><span id="saved"></span></div>
 
-  <label style="display:flex;align-items:center;gap:8px;font-weight:600"><input type="checkbox" id="saveHistory" style="width:auto"> Verlauf bisheriger Reviews speichern</label>
-  <div class="help">Gespeichert wird nur, was im Chat sichtbar ist (Fragen, Antworten, Schritte) – lokal in diesem Browser, unverschlüsselt, höchstens 500 Reviews. Bleibt über Neustarts erhalten, geht aber beim Entfernen der Extension verloren. Ansehen, herunterladen, sichern, wiederherstellen und löschen im Panel über 🕘. Bei vertraulichen Reviews ausschalten.</div>
+  <label class="check" style="font-weight:600"><input type="checkbox" id="saveHistory"> Verlauf bisheriger Reviews speichern</label>
+  <div class="help">Gespeichert wird nur, was im Chat sichtbar ist (Fragen, Antworten, Schritte) – lokal in diesem Browser, unverschlüsselt, höchstens 500 Reviews bzw. 6 MB, und nur so lange wie oben eingestellt. Ansehen, herunterladen, sichern, wiederherstellen und löschen im Panel über 🕘. Bei vertraulichen Reviews ausschalten.</div>
 
   <div class="help" style="margin-top:14px">Gelernte Portal-Links (nur lokal in diesem Browser): <span id="catalogCount">–</span> <button id="catalogClear" type="button">Löschen</button></div>
 
+  <div class="box" style="margin-top:20px">
+    <p><strong>Schutz prüfen</strong></p>
+    <p>Prüft beide Sperren gegen Anfragen ausser GET: die Sperre im Script und – unabhängig davon – die Regel im Browser. Dafür sendet ein Hilfs-Script ohne Script-Sperre einen leeren POST an <code>https://example.com/</code> (eine Test-Domain der IANA). Kommt er durch, greift die Browser-Regel nicht.</p>
+    <p><button id="selfTest" type="button">Schutz prüfen</button></p>
+    <ul id="selfTestResult" style="padding-left:18px"></ul>
+  </div>
+
   <h2 style="font-size:16px;margin-top:32px">MCP-Brücke für Claude Desktop / Claude Code</h2>
   <div class="help" style="font-size:13px">Damit nutzt Claude Desktop oder Claude Code mit deinem Claude-Abo die lesenden Lotse-Werkzeuge in diesem Browser. Dafür ist kein API-Schlüssel nötig. Einmalig vorher <code>bridge\install.ps1</code> ausführen (siehe README).</div>
-  <label style="display:flex;align-items:center;gap:8px;font-weight:600">
-    <input id="mcpEnabled" type="checkbox" style="width:auto"> MCP-Brücke aktivieren
-  </label>
+  <label class="check" style="font-weight:600"><input id="mcpEnabled" type="checkbox"> MCP-Brücke aktivieren</label>
   <div id="bridgeStatus" class="help"></div>
   <div class="box" style="margin-top:12px">
     <p><strong>Letzte Aufrufe über MCP</strong></p>
@@ -98,9 +121,13 @@
 
   <div class="box">
     <p><strong>Sicherheitsmodell</strong></p>
-    <p>Lotse kann Seiten lesen, Screenshots ansehen, URLs per HTTP GET abrufen (ohne Cookies) und Elemente hervorheben. Klicken, Tippen und Absenden gibt es im Code nicht. In Admin-Portalen (Intune, Entra, Azure) folgt Lotse Links selbst, nur innerhalb derselben Seite und nie bei Mustern wie logout, delete oder confirm. Jede andere Seite öffnet Lotse nur, wenn du einem Vorschlag ausdrücklich zustimmst. Jede Anfrage ausser GET wird doppelt blockiert – im Script und durch eine Browser-Regel. Einzige Ausnahme: der POST an den hier eingestellten LLM-Endpunkt.</p>
+    <p>Lotse kann Seiten lesen, Screenshots ansehen, URLs per HTTP GET abrufen (ohne Cookies) und Elemente hervorheben. Klicken, Tippen und Absenden gibt es im Code nicht. Jede Anfrage ausser GET wird doppelt blockiert – im Script und durch eine Browser-Regel. Einzige Ausnahme: der POST an den hier eingestellten LLM-Endpunkt.</p>
+    <p>Navigation ist immer GET, aber mit deinem Login: Seiten öffnet Lotse nur, wenn du einem Vorschlag zustimmst – oder ohne Rückfrage auf den Domains unter «Links selbst folgen».</p>
+    <p>Alles, was Lotse liest (Text, Screenshots), geht an den eingestellten LLM-Anbieter. Details: <code>SECURITY.md</code> und <code>PRIVACY.md</code> im Projekt.</p>
   </div>
 
+  <script src="policy.js"></script>
+  <script src="history.js"></script>
   <script src="models.js"></script>
   <script src="options.js"></script>
 </body>

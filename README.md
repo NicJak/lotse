@@ -41,6 +41,11 @@ npm run icons         # Icons neu erzeugen
 Ein Release entsteht automatisch, wenn ein Tag zur Version in `lotse/manifest.json` gepusht wird,
 z. B. `git tag v0.3.0 && git push origin v0.3.0`. Die GitHub-Action baut, testet und hängt die Pakete an.
 
+## Sicherheit und Datenschutz
+
+- [SECURITY.md](SECURITY.md): was Lotse verspricht, wogegen es schützt und wogegen nicht, und wie du Lücken meldest.
+- [PRIVACY.md](PRIVACY.md): welche Daten an den LLM-Anbieter gehen und was lokal gespeichert wird.
+
 ## Lizenz
 
 [MIT](LICENSE): frei verwendbar, veränderbar und weitergebbar, auch kommerziell. Bedingung ist nur, dass der Lizenzhinweis erhalten bleibt.

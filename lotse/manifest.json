@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "Lotse – Read-only Browser-Assistent",
   "short_name": "Lotse",
-  "version": "0.3.0",
-  "description": "KI-Assistent im Seitenpanel, der Webseiten nur liest (HTTP GET) und dich mit Hervorhebungen durch die Seite führt. Er klickt, tippt und sendet nie etwas ab.",
+  "version": "0.4.0",
+  "description": "Liest Webseiten und zeigt dir mit Markierungen den Weg. Klickt, tippt und sendet nie selbst; Anfragen ausser GET sind gesperrt.",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAmgaLBGPzB2wHK8bAvH7Ssz+wbPZz8GugO9Z/LnqDj2HRbJWkEYsbRxKlwNKMLk2laUmcCIH2JQZIn6EB+IXIMooSxj31O7RuwDIyXWT6CXf8wLBKs4w5xby0Z9Ve8/rCRJVgHxvWLUPIK9AP5e1cQPZMfP9CVSuC2v2XuOIFLoKN+gzxEugdB+EfFhg00id1fpaYb1sDYgQu2ARzmx46KO/pfTQD9mFtY+Ftky8KgDXqKEMEV5f/3i38vaUYuDxnkSP0OBwY43CV6vcF0/qwxnVghLVD9ZjRZ0q8dfp7iYtohSN9Dkn2qybw2SJRK5TdbiAAllcZ2OiwBusiJkSfvwIDAQAB",
   "minimum_chrome_version": "120",
   "permissions": [
@@ -12,8 +12,7 @@
     "scripting",
     "declarativeNetRequest",
     "nativeMessaging",
-    "tabGroups",
-    "unlimitedStorage"
+    "tabGroups"
   ],
   "host_permissions": [
     "<all_urls>"
@@ -36,20 +35,6 @@
       "48": "icons/icon-48.png"
     }
   },
-  "content_scripts": [
-    {
-      "matches": [
-        "http://*/*",
-        "https://*/*"
-      ],
-      "js": [
-        "content.js"
-      ],
-      "run_at": "document_idle",
-      "all_frames": true,
-      "match_origin_as_fallback": true
-    }
-  ],
   "content_security_policy": {
     "extension_pages": "script-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
   }

@@ -73,7 +73,7 @@
     },
     {
       name: 'follow_link',
-      description: 'Folgt einem Link selbst, ohne dass die Person klicken muss – nur GET-Navigation, die Ziel-URL wird aus dem Link (ref) gelesen oder als url übergeben. Ohne Rückfrage nur innerhalb derselben Admin-Seite (intune/endpoint/entra/admin/security.microsoft.com, portal.azure.com); andere Ziele werden der Person als Vorschlag gezeigt. Nie bei Links, die etwas auslösen könnten (logout, delete, confirm …). Buttons ohne URL (nur JavaScript) gehen nicht – dann highlight_element + wait_for_click. Danach read_page.',
+      description: 'Folgt einem Link selbst, ohne dass die Person klicken muss – nur GET-Navigation, die Ziel-URL wird aus dem Link (ref) gelesen oder als url übergeben. Ohne Rückfrage nur innerhalb derselben Seite und nur auf Domains, die die Person in den Lotse-Einstellungen dafür freigegeben hat (z. B. Microsoft-Admin-Portale); alle anderen Ziele werden der Person als Vorschlag gezeigt und erst nach Zustimmung geöffnet. Nie bei Links, die etwas auslösen könnten (logout, delete, confirm …). Buttons ohne URL (nur JavaScript) gehen nicht – dann highlight_element + wait_for_click. Danach read_page.',
       input_schema: {
         type: 'object',
         properties: {
@@ -87,7 +87,7 @@
     },
     {
       name: 'find_known_link',
-      description: 'Sucht in den Portal-Links, die Lotse beim Lesen von Admin-Portal-Seiten gelernt hat (Titel → URL), z. B. «Konfigurationsprofile» oder «Compliance». Liefert URLs für follow_link. Enthält eine URL eine id (GUID), lässt sie sich durch eine andere id ersetzen, die du auf der Seite gefunden hast.',
+      description: 'Sucht in den Portal-Links, die Lotse beim Lesen von Seiten auf freigegebenen Domains (Einstellung «Links selbst folgen») gelernt hat (Titel → URL), z. B. «Konfigurationsprofile» oder «Compliance». Liefert URLs für follow_link. Enthält eine URL eine id (GUID), lässt sie sich durch eine andere id ersetzen, die du auf der Seite gefunden hast.',
       input_schema: {
         type: 'object',
         properties: { query: { type: 'string', description: 'Suchbegriffe, z. B. «compliance windows».' } },
@@ -182,11 +182,18 @@
   const fromGlobal = (g) => ({ frameId: Math.floor(g / FRAME_MUL), ref: g % FRAME_MUL });
   const globalizeRefs = (text, frameId) => (frameId === 0 ? String(text) : String(text).replace(/ref=(\d+)/g, (_, r) => `ref=${toGlobal(frameId, Number(r))}`));
 
+  // Domain-Regeln aus den Einstellungen (policy.js): Sperrliste und «Links selbst folgen».
+  const policy = () => globalThis.LotsePolicy.load();
+  async function assertAllowed(url) {
+    if (globalThis.LotsePolicy.isBlocked(url, await policy())) throw new Error(globalThis.LotsePolicy.blockedMessage(url));
+  }
+
   async function httpTab() {
     const tab = await workTab();
     if (!/^https?:/.test(tab.url || '')) {
       throw new Error(`Diese Seite (${tab.url || 'unbekannt'}) kann nicht gelesen werden – nur http(s)-Seiten.`);
     }
+    await assertAllowed(tab.url);
     return tab;
   }
 
@@ -232,19 +239,15 @@
     return res.reduce((n, r) => n + (r.result?.shown || 0), 0);
   }
 
-  // ---------- Selbst navigieren (nur Admin-Portale) und gelernte Portal-Links ----------
-  // Ohne Rückfrage folgt Lotse nur Links innerhalb derselben Admin-Seite. Alles andere wird vorgeschlagen.
-  const ADMIN_HOSTS = new Set([
-    'intune.microsoft.com', 'endpoint.microsoft.com', 'entra.microsoft.com',
-    'admin.microsoft.com', 'security.microsoft.com', 'portal.azure.com'
-  ]);
+  // ---------- Selbst navigieren (nur freigegebene Domains) und gelernte Portal-Links ----------
+  // Ohne Rückfrage folgt Lotse nur Links innerhalb derselben Seite auf Domains, die die Person in den
+  // Einstellungen freigegeben hat (Standard: keine). Alles andere wird vorgeschlagen.
   // Links mit diesen Mustern könnten beim Öffnen etwas auslösen – denen folgt Lotse nie selbst.
   const LINK_BLOCK = /logout|log-out|signout|sign-out|logoff|delete|remove|unsubscribe|confirm|revoke|wipe|retire|reset|password|[?&#](code|token|access_token|id_token)=/i;
   const CATALOG_KEY = 'linkCatalog';
   const CATALOG_MAX = 400;
 
   const blockedBy = (u) => { try { return decodeURIComponent(u.href).match(LINK_BLOCK); } catch { return u.href.match(LINK_BLOCK); } };
-  const isAdminUrl = (u) => ADMIN_HOSTS.has(u.hostname) && u.protocol === 'https:';
 
   // Öffnet u im aktuellen oder einem neuen Tab und wartet, bis die Seite geladen ist.
   // Ändert sich nur der #-Teil (typisch im Intune-Portal), lädt die Seite nicht neu – dann kurz warten.
@@ -280,13 +283,14 @@
     return loaded;
   }
 
-  // Merkt sich Titel → URL von Admin-Portal-Seiten und -Links, lokal in diesem Browser.
+  // Merkt sich Titel → URL von Seiten und Links auf freigegebenen Domains, lokal in diesem Browser.
   async function learnLinks(entries) {
+    const p = await policy();
     const ok = [];
     for (const e of entries) {
       let u;
       try { u = new URL(e.url); } catch { continue; }
-      if (isAdminUrl(u) && !blockedBy(u) && e.title) ok.push({ url: u.href, title: String(e.title).replace(/\s+/g, ' ').trim().slice(0, 150) });
+      if (globalThis.LotsePolicy.isAutoFollow(u, p) && !globalThis.LotsePolicy.isBlocked(u, p) && !blockedBy(u) && e.title) ok.push({ url: u.href, title: String(e.title).replace(/\s+/g, ' ').trim().slice(0, 150) });
     }
     if (!ok.length) return;
     const { [CATALOG_KEY]: cat = {} } = await chrome.storage.local.get(CATALOG_KEY);
@@ -315,7 +319,7 @@
       .slice(0, 15);
     if (!scored.length) {
       return `Noch keine passenden Portal-Links gelernt (${Object.keys(cat).length} bekannt). ` +
-        'Lotse lernt Links, sobald die Person oder du Seiten im Admin-Portal lesen. Sonst: Weg per highlight_element zeigen.';
+        'Lotse lernt Links nur auf Domains, die in den Einstellungen unter «Links selbst folgen» freigegeben sind, sobald dort Seiten gelesen werden. Sonst: Weg per highlight_element zeigen.';
     }
     return scored.map((x) => `- ${x.e.titles.join(' / ')} → ${x.url}`).join('\n') +
       '\n\nEnthält eine URL eine id (GUID), kannst du sie durch eine andere id ersetzen, die du auf der Seite gefunden hast, und mit follow_link (url) öffnen.';
@@ -330,7 +334,7 @@
       if (f.frameId === 0 || !f.result.text || !f.result.text.trim()) continue;
       full += `\n\n=== Frame: ${f.result.url} ===\n` + globalizeRefs(f.result.text, f.frameId);
     }
-    // Katalog füttern: die Seite selbst und die Links im obersten Frame (nur Admin-Portale).
+    // Katalog füttern: die Seite selbst und die Links im obersten Frame (nur freigegebene Domains).
     if (top) {
       const entries = [{ title: top.result.title, url: top.result.url }];
       for (const m of top.result.text.matchAll(/\[Link ref=\d+\] (.+?) → (https:\/\/\S+)/g)) entries.push({ title: m[1], url: m[2] });
@@ -532,6 +536,7 @@
       try { u = new URL(url); } catch { throw new Error('Ungültige URL.'); }
       if (!['http:', 'https:'].includes(u.protocol)) throw new Error('Nur http- und https-URLs sind erlaubt.');
       if (u.username || u.password) throw new Error('URLs mit Zugangsdaten sind nicht erlaubt.');
+      await assertAllowed(u);
       let newTab = new_tab === true;
       const why = typeof reason === 'string' ? reason.trim().slice(0, 300) : '';
 
@@ -547,7 +552,7 @@
         ' Lies die Seite mit read_page.';
     }
 
-    // Folgt einem Link selbst – ohne Rückfrage nur innerhalb derselben Admin-Seite, sonst als Vorschlag.
+    // Folgt einem Link selbst – ohne Rückfrage nur innerhalb derselben Seite auf freigegebenen Domains, sonst als Vorschlag.
     async function followLink({ ref, url, new_tab }, signal) {
       const tab = await httpTab();
       let target;
@@ -587,9 +592,10 @@
           'Markiere ihn mit highlight_element; die Person entscheidet selbst.');
       }
 
+      await assertAllowed(u);
       const current = new URL(tab.url);
-      if (!(isAdminUrl(u) && u.origin === current.origin)) {
-        // Ausserhalb der aktuellen Admin-Seite: nur als Vorschlag mit Zustimmung.
+      if (!(globalThis.LotsePolicy.isAutoFollow(u, await policy()) && u.origin === current.origin)) {
+        // Nicht freigegebene Domain oder andere Seite: nur als Vorschlag mit Zustimmung.
         return suggestOpenUrl({ url: u.href, new_tab: newTab, reason: text ? `Link «${text}» öffnen` : 'Link öffnen' }, signal);
       }
       if (signal?.aborted) throw new DOMException('Abgebrochen', 'AbortError');
@@ -604,6 +610,7 @@
       try { u = new URL(url); } catch { throw new Error('Ungültige URL.'); }
       if (!['http:', 'https:'].includes(u.protocol)) throw new Error('Nur http- und https-URLs sind erlaubt.');
       if (u.username || u.password) throw new Error('URLs mit Zugangsdaten sind nicht erlaubt.');
+      await assertAllowed(u);
 
       let sameOrigin = false;
       try { sameOrigin = new URL((await workTab()).url).origin === u.origin; } catch {}
@@ -659,7 +666,9 @@
       scroll_page: async ({ direction }) => { await scrollBest(direction); return 'Gescrollt.'; },
       get_selection: selectionAll,
       take_screenshot: async () => {
-        const tab = await focusTab(await workTab()); // nur der sichtbare Tab lässt sich aufnehmen
+        const visible = await workTab();
+        await assertAllowed(visible.url || ''); // gesperrte Seiten auch nicht fotografieren
+        const tab = await focusTab(visible); // nur der sichtbare Tab lässt sich aufnehmen
         const dataUrl = await chrome.tabs.captureVisibleTab(tab.windowId, { format: 'jpeg', quality: 60 });
         return [{ type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: dataUrl.split(',')[1] } }];
       },

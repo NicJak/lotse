@@ -55,7 +55,7 @@ Claude Desktop/Code ─stdio─▶ bridge\mcp-server.js ─Named Pipe + Token─
 Lotse ist ein allgemeines Review-Tool. Seine Grund-Anweisungen (System-Prompt in [sidepanel.js](sidepanel.js),
 für MCP in [../bridge/mcp-server.js](../bridge/mcp-server.js)) legen den Ablauf fest:
 
-1. **Selbst recherchieren:** Seite inkl. iframes lesen, in Admin-Portalen selbst per Link weiternavigieren,
+1. **Selbst recherchieren:** Seite inkl. iframes lesen, auf freigegebenen Domains (z. B. Admin-Portalen) selbst per Link weiternavigieren,
    Dokumentation und Best Practices per `http_get` nachlesen (Websuche über DuckDuckGo-HTML; Suchbegriffe nur allgemein,
    nie Daten aus der Seite).
 2. **Nur wenn nötig um einen Klick bitten:** Element orange markieren und warten, bis du klickst.
@@ -93,8 +93,8 @@ Weg sind. Das gilt auch für den Rahmen um ein Feld mit Eingabe-Vorschlag. Im Pa
 einstellbar unter ⚙, 5–500). Dann hält Lotse an und bietet **«Weiter»** an: Das setzt genau dort fort, ohne dass
 etwas verloren geht. Das Limit schützt vor Endlosschleifen und unerwarteten Kosten. Ein Recherche-Auftrag zählt als eine Runde.
 
-**Verlauf und Markdown-Bericht:** Jeder Chat wird nach jeder Antwort lokal gespeichert (höchstens 500 Reviews,
-abschaltbar in den Einstellungen). Der Verlauf bleibt über Browser-Neustarts, Reboots und Extension-Updates erhalten;
+**Verlauf und Markdown-Bericht:** Jeder Chat wird nach jeder Antwort lokal gespeichert (höchstens 500 Reviews bzw. 6 MB,
+nach 30 Tagen automatisch gelöscht; Frist einstellbar, Speichern abschaltbar). Bis dahin bleibt der Verlauf über Browser-Neustarts, Reboots und Extension-Updates erhalten;
 beim Entfernen der Extension löscht Chrome ihn. Dagegen hilft **Alle sichern** (JSON-Datei); **Wiederherstellen** führt
 eine Sicherung mit dem Bestand zusammen (neue Reviews kommen dazu, bei gleichen Reviews gewinnt die neuere Fassung). 🕘 zeigt die bisherigen Reviews: ansehen, als Markdown herunterladen, löschen oder
 **weiterführen** – dann geht der bisherige Verlauf (nur Fragen und Antworten) mit deiner nächsten Nachricht an das Modell,
@@ -128,14 +128,14 @@ weil sie im Code und im Browser durchgesetzt werden, nicht nur im Prompt.
 | `highlight_element` | Element orange markieren + Notiz (klick-durchlässiges Overlay) |
 | `wait_for_click` | Wartet, bis die Person das markierte Element selbst anklickt, dann geht es automatisch weiter (passiver Listener, max. 5 Min.). Klickt sie ein anderes klickbares Element an, geht es ebenfalls weiter, und Claude erfährt, was sie angeklickt hat; ein Klick auf leere Fläche blendet nur die Markierung aus |
 | `suggest_open_url` | Schlägt vor, eine URL im aktuellen oder in einem neuen Tab zu öffnen. Du wählst jeweils «In neuem Tab» oder «Im aktuellen Tab» (der Tab, in dem Lotse gerade arbeitet; Claudes Vorschlag steht zuerst) oder «Nein» – Karte im Panel bzw. Popup bei MCP |
-| `follow_link` | Folgt einem Link selbst (GET-Navigation), ohne Rückfrage nur innerhalb derselben Admin-Seite; sonst als Vorschlag. Buttons ohne URL werden markiert |
-| `find_known_link` | Sucht in gelernten Portal-Links (Titel → URL), die Lotse beim Lesen von Admin-Seiten sammelt – nur lokal im Browser |
+| `follow_link` | Folgt einem Link (GET-Navigation). Ohne Rückfrage nur innerhalb derselben Seite auf Domains, die du unter «Links selbst folgen» freigegeben hast (Standard: keine); sonst als Vorschlag. Buttons ohne URL werden markiert |
+| `find_known_link` | Sucht in gelernten Portal-Links (Titel → URL), die Lotse beim Lesen von Seiten auf freigegebenen Domains sammelt – nur lokal im Browser |
 | `clear_highlights`, `scroll_page` | Markierungen entfernen, scrollen |
 | `ask_user` (nur Seitenpanel) | Rückfrage mit 2–6 Antwort-Knöpfen (erst wählen ◉, dann «Weiter mit …» bestätigen; Doppelklick geht direkt); bei Möglichkeiten, die sich nicht ausschliessen, mit Mehrfachauswahl (☑ + «Weiter mit N Punkten») – Claude arbeitet dann alle gewählten ab. «Etwas anderes …» öffnet direkt daneben ein Eingabefeld für eine eigene Antwort (bei Mehrfachauswahl als zusätzlicher Punkt) |
 | `suggest_input` (nur Seitenpanel) | Schlägt Text für ein Text-/Suchfeld vor: Overlay in der Seite über dem Feld. Eingetragen wird nur, wenn du dort «In Feld übernehmen» klickst; im Panel alternativ «Kopieren» |
 
 Klicken, selbständig Tippen, Absenden, Scripts ausführen: **gibt es im Code nicht.** Einzige Ausnahme beim Tippen:
-ein Eingabe-Vorschlag, den *du* per Klick übernimmst (siehe Sicherheitsmodell). Navigieren: In Admin-Portalen (intune/endpoint/entra/admin/security.microsoft.com, portal.azure.com) folgt Lotse Links selbst (`follow_link`, nur innerhalb derselben Seite, nie bei Mustern wie logout/delete/confirm). Jede andere Seite öffnet Lotse nur, wenn du einem Vorschlag ausdrücklich mit «Öffnen» zustimmst.
+ein Eingabe-Vorschlag, den *du* per Klick übernimmst (siehe Sicherheitsmodell). Navigieren: Seiten öffnet Lotse nur, wenn du einem Vorschlag ausdrücklich mit «Öffnen» zustimmst. Ausnahme sind Domains, die du in den Einstellungen unter **Links selbst folgen** einträgst (Standard: keine; der Knopf «Microsoft-Admin-Portale einfügen» trägt intune/endpoint/entra/admin/security.microsoft.com und portal.azure.com ein). Dort folgt Lotse Links selbst – nur innerhalb derselben Seite, nur https, nie bei Mustern wie logout/delete/confirm. **Das ist eine normale Navigation mit deinem Login**, also mit Cookies.
 
 ## Sicherheitsmodell
 
@@ -160,7 +160,16 @@ ein Eingabe-Vorschlag, den *du* per Klick übernimmst (siehe Sicherheitsmodell).
    Jeder andere Ursprung braucht deine Freigabe im Panel (einmalig oder für die Sitzung), mit Warnung bei Query-Parametern.
 6. **Keine Cookies, keine Weiterleitungen** bei `http_get` – so kann ein GET keine eingeloggten Aktionen auslösen
    (z. B. schlecht gebaute «Löschen per GET»-Links) und nicht unbemerkt auf andere Server umleiten.
+   Navigation im Tab (`follow_link`, `suggest_open_url`) ist dagegen angemeldet – siehe «Was Claude darf».
 7. **Strikte CSP** für die Extension-Seiten: nur eigene Scripts, keine Formulare, kein Einbetten.
+8. **Sperrliste** ([policy.js](policy.js)): Auf Domains der Sperrliste liest Lotse nichts, macht keine Screenshots,
+   ruft nichts ab und öffnet nichts. Voreingestellt: Webmail, Passwort-Manager, Zahlungsdienste; in den Einstellungen anpassbar.
+9. **Nur bei Bedarf in der Seite:** Das Content Script wird erst eingefügt, wenn ein Werkzeug die Seite braucht,
+   nicht automatisch auf jeder Seite.
+10. **Selbsttest:** «Schutz prüfen» in den Einstellungen prüft beide Sperren. Für die Browser-Regel sendet
+   [selftest-worker.js](selftest-worker.js) – das einzige Script ohne `guard.js` – einen leeren POST an `example.com`.
+
+Bedrohungsmodell und Meldeweg für Lücken: [../SECURITY.md](../SECURITY.md). Welche Daten wohin gehen: [../PRIVACY.md](../PRIVACY.md).
 
 ## Ehrliche Grenzen
 
@@ -170,9 +179,12 @@ ein Eingabe-Vorschlag, den *du* per Klick übernimmst (siehe Sicherheitsmodell).
   daher handelt er nie in deinem Namen.
 - Prompt Injection kann Claude zu **falschen Ratschlägen** verleiten («klicke hier auf Bestätigen»).
   Die Aktion bleibt bei dir – lies die Notizen kritisch.
-- Der **Review-Verlauf** liegt unverschlüsselt in `chrome.storage.local` (nur in diesem Browserprofil). Bei vertraulichen
+- Der **Review-Verlauf** liegt unverschlüsselt in `chrome.storage.local` (nur in diesem Browserprofil, standardmässig 30 Tage). Bei vertraulichen
   Reviews das Speichern in den Einstellungen ausschalten oder Einträge im Panel löschen.
-- Der API-Schlüssel liegt unverschlüsselt in `chrome.storage.local`. Einen eigenen Schlüssel mit Ausgabenlimit verwenden.
+- Der API-Schlüssel liegt standardmässig unverschlüsselt in `chrome.storage.local`. Mit «nur bis zum Schliessen des Browsers merken»
+  liegt er nur im Arbeitsspeicher. Eine Verschlüsselung im Browser ohne eigenes Passwort wäre nur Schein; deshalb gibt es sie nicht.
+  Einen eigenen Schlüssel mit Ausgabenlimit verwenden.
+- Die **Sperrliste** schützt nur Domains, die darauf stehen. E-Banking und interne Tools musst du selbst eintragen.
 - `chrome://`-Seiten, der Chrome Web Store und PDFs im Viewer lassen sich nicht lesen. Inhalte in iframes (auch von anderen Domains, z. B. im Intune-Portal) werden mitgelesen und erscheinen in `read_page` unter «=== Frame: … ===»; ihre `ref`-Nummern sind lang, weil sie den Frame enthalten.
 
 ## Dateien
@@ -182,10 +194,12 @@ funktionieren unverändert weiter, und Sitzungsdateien `reviewer-sitzung-….jso
 
 | Datei | Zweck |
 |---|---|
-| [manifest.json](manifest.json) | Berechtigungen, Seitenpanel, Content Script, CSP |
+| [manifest.json](manifest.json) | Berechtigungen, Seitenpanel, CSP |
+| [policy.js](policy.js) | Sperrliste und «Links selbst folgen» (Domain-Regeln aus den Einstellungen) |
+| [selftest-worker.js](selftest-worker.js) | Selbsttest der Browser-Regel («Schutz prüfen»), läuft absichtlich ohne `guard.js` |
 | [guard.js](guard.js) | GET-Sperre auf JavaScript-Ebene |
 | [background.js](background.js) | Panel öffnen, GET-Sperre per Browser-Regel, MCP-Brücke |
-| [content.js](content.js) | Seite lesen, Elemente markieren, scrollen |
+| [content.js](content.js) | Seite lesen, Elemente markieren, scrollen (wird nur bei Bedarf eingefügt) |
 | [models.js](models.js) | Modell-Liste der API (Auswahl neben «Senden»), 24 h zwischengespeichert |
 | [history.js](history.js) | Verlauf bisheriger Reviews (lokal) und Markdown-Export |
 | [session.js](session.js) | Vollständige Sitzung als Datei speichern und prüfend wieder laden |
@@ -195,7 +209,7 @@ funktionieren unverändert weiter, und Sitzungsdateien `reviewer-sitzung-….jso
 | [approve.html](approve.html) / [approve.js](approve.js) | Freigabe-Fenster für GET an fremde Domains (MCP) |
 | [../bridge/](../bridge/) | MCP-Server, Native Host und Installationsskript |
 | [sidepanel.html](sidepanel.html) / [sidepanel.js](sidepanel.js) / [sidepanel.css](sidepanel.css) | Chat, Agent-Loop, Werkzeuge, Freigabe-Dialog |
-| [options.html](options.html) / [options.js](options.js) | Anbieter, Gateway-URL, Schlüssel, Modell, Recherche-Modell, Verbindungstest, Zusatz-Anweisungen |
+| [options.html](options.html) / [options.js](options.js) | Anbieter, Gateway-URL, Schlüssel, Modell, Recherche-Modell, Verbindungstest, Zusatz-Anweisungen, Sperrliste, Links selbst folgen, Löschfrist, Schutz prüfen |
 
 Beide Schnittstellen werden direkt per `fetch` angesprochen (kein SDK, kein Build-Schritt) – so bleibt der
 gesamte Code klein und vollständig prüfbar. Der Chatverlauf wird intern im Anthropic-Format geführt und für

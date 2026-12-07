@@ -27,8 +27,10 @@ Arbeitsweise – zuerst selbst recherchieren, die Person nur wenn nötig einspan
 2. Selbst Informationen sammeln, so weit es geht:
    - read_page liest den aktiven Tab inklusive iframes (Abschnitte «=== Frame: … ===»), find_elements sucht gezielt,
      scroll_page lädt nachladende Inhalte, take_screenshot hilft bei grafischen Seiten, get_selection liest Markiertes.
-   - follow_link öffnet Links selbst (GET-Navigation): In Admin-Portalen (Intune, Entra, Azure, M365 …) gehst du so direkt
-     zur nächsten Ansicht, Liste oder Detailseite, statt die Person durch Menüs klicken zu lassen. find_known_link liefert
+   - follow_link öffnet Links (GET-Navigation): Auf Domains, die die Person dafür freigegeben hat (z. B. Admin-Portale wie
+     Intune, Entra, Azure), gehst du so direkt zur nächsten Ansicht, Liste oder Detailseite, statt die Person durch Menüs
+     klicken zu lassen; auf anderen Domains wird der Link der Person als Vorschlag gezeigt. Meldet ein Werkzeug die
+     Sperrliste, die Seite in Ruhe lassen. find_known_link liefert
      Portal-Links, die Lotse schon kennt. Geh Listen systematisch durch (Übersicht → jedes relevante Element → Details).
    - http_get liest Quellen im Internet: Hersteller-Dokumentation, Best Practices, Sicherheits-Baselines, Standards.
      Für eine Websuche: http_get auf https://html.duckduckgo.com/html/?q=<Suchbegriffe> und danach die passenden Treffer
@@ -545,8 +547,16 @@ const DEFAULTS = {
   baseUrl: '', authHeader: 'bearer', extraPrompt: '', researchModel: '', saveHistory: true, maxSteps: STEPS_DEFAULT
 };
 
-async function settings() {
+// Der Schlüssel liegt entweder dauerhaft in storage.local oder – Einstellung «nur für diese Browser-Sitzung» –
+// in storage.session (nur im Arbeitsspeicher, für Webseiten und Content Scripts nicht lesbar).
+async function storedSettings() {
   const s = await chrome.storage.local.get(DEFAULTS);
+  if (!s.apiKey) s.apiKey = (await chrome.storage.session.get({ apiKey: '' })).apiKey;
+  return s;
+}
+
+async function settings() {
+  const s = await storedSettings();
   if (!s.apiKey) throw new Error('Kein API-Schlüssel hinterlegt. Bitte in den Einstellungen (⚙) eintragen.');
   if (s.provider === 'openai') {
     if (!s.baseUrl) throw new Error('Keine Basis-URL für das Gateway hinterlegt. Bitte in den Einstellungen (⚙) eintragen.');
@@ -580,7 +590,7 @@ function renderPicker(models, current, note = '') {
 }
 
 async function loadModels(force = false) {
-  const s = await chrome.storage.local.get(DEFAULTS);
+  const s = await storedSettings();
   const current = s.model || (s.provider === 'anthropic' ? 'claude-opus-5-5' : '');
   const hit = await LotseModels.cached(s).catch(() => null);
   renderPicker(hit?.models || [], current);
@@ -605,7 +615,7 @@ loadModels();
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === 'local' && (changes.provider || changes.baseUrl) && !abort) location.reload();
   // Schlüssel oder Modell in den Einstellungen geändert → Auswahl nachführen.
-  else if (area === 'local' && (changes.apiKey || (changes.model && changes.model.newValue !== picker.value))) loadModels(!!changes.apiKey);
+  else if ((area === 'local' || area === 'session') && (changes.apiKey || (changes.model && changes.model.newValue !== picker.value))) loadModels(!!changes.apiKey);
 });
 
 // System-Prompt plus eigene Zusatz-Anweisungen der Person (Einstellungen).
@@ -1342,7 +1352,7 @@ async function renderHistoryList() {
       if (f.size > 50 * 1024 * 1024) throw new Error('Die Datei ist zu gross (über 50 MB).');
       const r = await LotseHistory.importAll(await f.text());
       await renderHistoryList();
-      note(`Wiederhergestellt: ${r.added} neu, ${r.updated} aktualisiert${r.skipped ? `, ${r.skipped} ungültig übersprungen` : ''}${r.dropped ? `, ${r.dropped} älteste wegen der Höchstzahl entfernt` : ''}.`);
+      note(`Wiederhergestellt: ${r.added} neu, ${r.updated} aktualisiert${r.skipped ? `, ${r.skipped} ungültig übersprungen` : ''}${r.dropped ? `, ${r.dropped} wegen Löschfrist, Höchstzahl oder Speicherplatz entfernt` : ''}.`);
     } catch (e) { note(`Wiederherstellen fehlgeschlagen: ${e.message}`, true); }
   });
   bar.append(fileIn, button('Wiederherstellen', () => fileIn.click()));

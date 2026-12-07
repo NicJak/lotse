@@ -6,7 +6,28 @@
 
   const KEY = 'reviewHistory';
   const MAX_ENTRIES = 500;
+  // chrome.storage.local erlaubt ohne «unlimitedStorage» 10 MB für alles zusammen; der Verlauf bekommt höchstens 6 MB.
+  const MAX_BYTES = 6 * 1024 * 1024;
+  const DEFAULT_DAYS = 30; // Löschfrist; 0 = nie automatisch löschen
+  const DAY = 24 * 60 * 60 * 1000;
   const BACKUP_FORMAT = 'lotse-review-history';
+
+  async function retentionDays() {
+    const { historyDays } = await chrome.storage.local.get({ historyDays: DEFAULT_DAYS });
+    const d = Number(historyDays);
+    return Number.isFinite(d) && d >= 0 ? d : DEFAULT_DAYS;
+  }
+
+  // Neueste zuerst; zu alte Einträge fallen weg, danach so viele der ältesten, bis Anzahl und Grösse passen.
+  function fit(list, days, now = Date.now()) {
+    let out = list
+      .filter((e) => !days || (e.updatedAt || e.startedAt || 0) >= now - days * DAY)
+      .sort((a, b) => b.updatedAt - a.updatedAt)
+      .slice(0, MAX_ENTRIES);
+    const size = (l) => new TextEncoder().encode(JSON.stringify(l)).length;
+    while (out.length > 1 && size(out) > MAX_BYTES) out = out.slice(0, Math.max(1, Math.floor(out.length * 0.9)));
+    return out;
+  }
 
   async function all() {
     const { [KEY]: list = [] } = await chrome.storage.local.get(KEY);
@@ -24,9 +45,7 @@
 
   async function save(entry) {
     const rest = (await all()).filter((e) => e.id !== entry.id);
-    const next = [{ ...entry, updatedAt: Date.now() }, ...rest]
-      .sort((a, b) => b.updatedAt - a.updatedAt)
-      .slice(0, MAX_ENTRIES);
+    const next = fit([{ ...entry, updatedAt: Date.now() }, ...rest], await retentionDays());
     await chrome.storage.local.set({ [KEY]: next });
   }
 
@@ -36,6 +55,15 @@
 
   async function clear() {
     await chrome.storage.local.remove(KEY);
+  }
+
+  // Löschfrist anwenden (beim Start des Browsers, nach Updates und wenn die Frist geändert wird).
+  async function prune() {
+    const before = await all();
+    if (!before.length) return 0;
+    const after = fit(before, await retentionDays());
+    if (after.length !== before.length) await chrome.storage.local.set({ [KEY]: after });
+    return before.length - after.length;
   }
 
   const fmtDate = (t) => new Date(t).toLocaleString('de-CH', { dateStyle: 'medium', timeStyle: 'short' });
@@ -153,11 +181,12 @@
       if (!old) { byId.set(e.id, e); added++; }
       else if (e.updatedAt > old.updatedAt) { byId.set(e.id, e); updated++; }
     }
-    const merged = [...byId.values()].sort((a, b) => b.updatedAt - a.updatedAt);
-    const dropped = Math.max(0, merged.length - MAX_ENTRIES);
-    await chrome.storage.local.set({ [KEY]: merged.slice(0, MAX_ENTRIES) });
+    const merged = [...byId.values()];
+    const kept = fit(merged, await retentionDays());
+    const dropped = merged.length - kept.length;
+    await chrome.storage.local.set({ [KEY]: kept });
     return { added, updated, skipped, dropped };
   }
 
-  root.LotseHistory = Object.freeze({ list, get, save, remove, clear, toMarkdown, toContext, download, exportAll, importAll, fmtDate });
+  root.LotseHistory = Object.freeze({ list, get, save, remove, clear, prune, fit, DEFAULT_DAYS, toMarkdown, toContext, download, exportAll, importAll, fmtDate });
 })(globalThis);

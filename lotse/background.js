@@ -4,7 +4,7 @@
 //  2. Zweite, vom JavaScript unabhängige Netzwerk-Sperre im Browser (declarativeNetRequest).
 //  3. MCP-Brücke: Claude Desktop / Claude Code rufen über einen lokalen Native-Messaging-Host
 //     dieselben rein lesenden Werkzeuge auf wie das Seitenpanel.
-importScripts('guard.js', 'tools.js');
+importScripts('guard.js', 'policy.js', 'history.js', 'tools.js');
 
 // ---------- Seitenpanel pro Tab (wie Claude in Chrome) ----------
 // Kein fensterweites Panel: Ein Klick aufs Symbol öffnet Lotse nur im aktuellen Tab. Tabs, die Lotse selbst
@@ -47,8 +47,11 @@ chrome.tabs.onRemoved.addListener((id) => {
 });
 
 // ======================= Netzwerk-Sperre (DNR) =======================
-// Chrome blockiert alle Anfragen, die von DIESER Extension ausgehen (nicht von Tabs)
-// und nicht GET sind – ausser zum konfigurierten LLM-Host.
+// Chrome blockiert alle Anfragen, die von DIESER Extension ausgehen (Service Worker, Seitenpanel,
+// Einstellungen, Freigabe-Fenster) und nicht GET sind – ausser zum konfigurierten LLM-Host.
+// Webseiten sind nicht betroffen: Ihr Initiator ist die Seite selbst, nicht die Extension.
+// Seitennavigationen (main_frame) erfasst die Regel ohne resourceTypes ohnehin nicht.
+// Prüfen lässt sich die Regel in den Einstellungen («Schutz prüfen», selftest-worker.js).
 const RULE_ID = 1;
 const OLD_TOKEN_RULE_ID = 2; // aus früherer Version, wird beim Start entfernt
 
@@ -61,7 +64,6 @@ async function llmHost() {
 async function installNetworkRule() {
   const host = await llmHost();
   const condition = {
-    tabIds: [chrome.tabs.TAB_ID_NONE],
     initiatorDomains: [chrome.runtime.id],
     requestMethods: ['connect', 'delete', 'head', 'options', 'patch', 'post', 'put', 'other']
   };
@@ -204,21 +206,26 @@ chrome.windows.onRemoved.addListener((winId) => {
 });
 
 // ======================= Start & Änderungen =======================
-chrome.runtime.onInstalled.addListener(() => {
+chrome.runtime.onInstalled.addListener(async ({ reason }) => {
   install();
-  chrome.storage.local.get('apiKey').then(({ apiKey }) => {
-    chrome.storage.local.get({ mcpEnabled: false }).then(({ mcpEnabled: on }) => {
-      if (!apiKey && !on) chrome.runtime.openOptionsPage();
-    });
-  });
+  pruneHistory();
+  const { apiKey } = await chrome.storage.local.get('apiKey');
+  const { apiKey: sessionKey } = await chrome.storage.session.get('apiKey');
+  const { mcpEnabled } = await chrome.storage.local.get({ mcpEnabled: false });
+  if (reason === 'install' && !apiKey && !sessionKey && !mcpEnabled) chrome.runtime.openOptionsPage();
 });
-chrome.runtime.onStartup.addListener(() => { install(); connectBridge(); });
+chrome.runtime.onStartup.addListener(() => { install(); connectBridge(); pruneHistory(); });
+
+// Verlauf: Einträge älter als die eingestellte Frist löschen (Standard 30 Tage).
+function pruneHistory() { LotseHistory.prune().catch((e) => console.error('Verlauf:', e)); }
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area !== 'local') return;
   if (changes.provider || changes.baseUrl) install();
   if (changes.mcpEnabled) changes.mcpEnabled.newValue ? connectBridge() : disconnectBridge();
 });
 
-// Beim Aufwachen des Workers: Regeln setzen und Brücke verbinden (falls aktiviert).
+// Beim Aufwachen des Workers: Einstellungen einmalig übernehmen, Regeln setzen und Brücke verbinden (falls aktiviert).
+// Die Übernahme hängt bewusst nicht an onInstalled: Dieses Ereignis kam beim Neuladen nicht zuverlässig an.
+LotsePolicy.migrate().catch((e) => console.error('Einstellungen übernehmen:', e));
 install();
 connectBridge();

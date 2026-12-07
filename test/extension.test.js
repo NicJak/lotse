@@ -20,7 +20,7 @@ test('Manifest: Version, Icons und referenzierte Dateien', () => {
   const referenced = [
     manifest.background.service_worker,
     manifest.options_page,
-    ...manifest.content_scripts.flatMap((c) => c.js),
+    "content.js", "policy.js", "selftest-worker.js",
     ...Object.values(manifest.action.default_icon)
   ];
   for (const f of referenced) assert.ok(fs.existsSync(path.join(EXT, f)), `${f} fehlt`);
@@ -39,6 +39,32 @@ test('HTML-Seiten: alle Scripts lokal vorhanden, guard.js zuerst, kein Inline-Sc
       assert.ok(fs.existsSync(path.join(EXT, src)), `${page}: ${src} fehlt`);
       if (i === 0) assert.equal(src, 'guard.js', `${page}: guard.js muss als erstes Script geladen werden`);
     });
+  }
+});
+
+test('Manifest: keine unnötigen Berechtigungen, Content Script nur bei Bedarf, Beschreibung passt in den Store', () => {
+  assert.ok(!manifest.content_scripts, 'content_scripts: Das Content Script wird nur bei Bedarf eingefügt');
+  assert.ok(!manifest.permissions.includes('unlimitedStorage'));
+  assert.deepEqual([...manifest.permissions].sort(), ['declarativeNetRequest', 'nativeMessaging', 'scripting', 'sidePanel', 'storage', 'tabGroups']);
+  assert.ok(manifest.description.length <= 132, 'Beschreibung höchstens 132 Zeichen');
+});
+
+test('Browser-Regel: gilt für alle Anfragen der Extension, ohne Tab-Einschränkung', () => {
+  const bg = fs.readFileSync(path.join(EXT, manifest.background.service_worker), 'utf8');
+  const rule = bg.slice(bg.indexOf('async function installNetworkRule'), bg.indexOf('const install ='));
+  assert.match(rule, /initiatorDomains: \[chrome\.runtime\.id\]/);
+  assert.doesNotMatch(rule, /tabIds|resourceTypes/);
+  assert.match(rule, /'post'/);
+});
+
+test('Nur selftest-worker.js läuft ohne guard.js', () => {
+  const w = fs.readFileSync(path.join(EXT, 'selftest-worker.js'), 'utf8');
+  assert.doesNotMatch(w, /importScripts/);
+  assert.equal((w.match(/fetch\(/g) || []).length, 2);
+  assert.match(w, /const TARGET = 'https:\/\/example\.com\/';/);
+  for (const f of fs.readdirSync(EXT).filter((x) => x.endsWith('.js'))) {
+    if (f === 'selftest-worker.js') continue;
+    assert.doesNotMatch(fs.readFileSync(path.join(EXT, f), 'utf8'), /new (Shared)?Worker\((?!'selftest-worker\.js')/, f);
   }
 });
 
@@ -82,7 +108,7 @@ const ERLAUBT = {
   highlight_element: 'nur Overlay', clear_highlights: 'nur Overlay', scroll_page: 'scrollt',
   wait_for_click: 'wartet auf den Klick der Person, klickt nicht selbst',
   suggest_open_url: 'öffnet nur nach Zustimmung',
-  follow_link: 'GET-Navigation, ohne Rückfrage nur in festgelegten Admin-Portalen'
+  follow_link: 'GET-Navigation, ohne Rückfrage nur auf Domains, die die Person freigibt (Standard: keine)'
 };
 
 test('Nur freigegebene Werkzeuge – nichts zum Klicken, Tippen oder Absenden', () => {
