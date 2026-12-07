@@ -1,6 +1,6 @@
 # Changelog
 
-## Unveröffentlicht
+## 0.3.0 – 2026-12-07
 
 - Icons (16/32/48/128 px), erzeugt mit `scripts/make-icons.js`.
 - MCP-Brücke als eigenständige `lotse-bridge.exe` (Node Single Executable), kein Node.js mehr nötig.
