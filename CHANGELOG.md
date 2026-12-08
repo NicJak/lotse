@@ -19,6 +19,12 @@ Chrome Web Store:
 - `bridge/extension-ids.txt`: weitere erlaubte Extension-IDs (z. B. aus dem Store) für die MCP-Brücke, landen auch im Windows-Paket.
 - Der alte Name «Reviewer» ist überall durch «Lotse» ersetzt.
 
+Microsoft Edge:
+
+- Lotse läuft unverändert auch in Edge; Anleitungen und Texte nennen beide Browser.
+- Unterlagen für Edge Add-ons in `store/EDGE.md`, Store-Logo 300×300 aus `scripts/make-icons.js`.
+- `make-store-images.js` findet auch Edge, wenn Chrome fehlt.
+
 ## 0.3.0 – 2026-12-07
 
 - Icons (16/32/48/128 px), erzeugt mit `scripts/make-icons.js`.

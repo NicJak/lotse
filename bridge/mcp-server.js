@@ -15,7 +15,7 @@ const { DEFS } = require('../lotse/tools.js');
 const SUPPORTED = ['2025-11-25', '2025-06-18', '2025-03-26', '2024-11-05'];
 const log = (...a) => process.stderr.write(`[lotse-mcp] ${a.join(' ')}\n`);
 
-const INSTRUCTIONS = `Lotse gibt dir Lesezugriff auf den aktiven Tab im Chrome-Browser der Person; damit führst du Reviews durch
+const INSTRUCTIONS = `Lotse gibt dir Lesezugriff auf den aktiven Tab im Browser der Person (Chrome oder Edge); damit führst du Reviews durch
 (Webseiten, Formulare, Admin-Portale und ihre Konfiguration, Texte …). Alle Werkzeuge sind lesend: Du kannst nicht klicken,
 tippen oder absenden. Änderungen führt immer die Person aus.
 Arbeitsweise: Sammle zuerst selbst so viel wie möglich. read_page liest den Tab inklusive iframes («=== Frame: … ===»),
@@ -72,7 +72,7 @@ function callBrowser(tool, input) {
 }
 
 function notReachable() {
-  return 'Lotse-Brücke nicht erreichbar. Prüfe: Chrome läuft, die Lotse-Extension ist geladen und ' +
+  return 'Lotse-Brücke nicht erreichbar. Prüfe: Chrome oder Edge läuft, die Lotse-Extension ist geladen und ' +
     'in den Lotse-Einstellungen ist «MCP-Brücke aktivieren» eingeschaltet (das Symbol zeigt dann «MCP»).';
 }
 

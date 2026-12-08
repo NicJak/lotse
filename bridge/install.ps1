@@ -64,7 +64,7 @@ $ids = @($ids | Select-Object -Unique)
 foreach ($i in $ids) {
   if ($i -notmatch '^[a-p]{32}$') { throw "Ungültige Extension-ID: '$i' (erwartet: 32 Buchstaben a–p)." }
 }
-if ($ids.Count -eq 0) { throw 'Keine Extension-ID gefunden. Bitte mit -ExtensionId <id> angeben (siehe chrome://extensions).' }
+if ($ids.Count -eq 0) { throw 'Keine Extension-ID gefunden. Bitte mit -ExtensionId <id> angeben (siehe chrome://extensions bzw. edge://extensions).' }
 
 # --- Programm bzw. Start-Wrapper ablegen ---
 New-Item -ItemType Directory -Force -Path $DataDir | Out-Null
@@ -76,7 +76,7 @@ if (-not $BridgeExe) {
 if ($BridgeExe) {
   $exe = Join-Path $DataDir 'lotse-bridge.exe'
   try { Copy-Item -Path $BridgeExe -Destination $exe -Force }
-  catch { throw "lotse-bridge.exe ist in Benutzung. Bitte Claude Desktop und Chrome schliessen und erneut ausführen. ($($_.Exception.Message))" }
+  catch { throw "lotse-bridge.exe ist in Benutzung. Bitte Claude Desktop, Chrome und Edge schliessen und erneut ausführen. ($($_.Exception.Message))" }
   $hostPath   = $exe
   $mcpCommand = $exe
   $mcpArgs    = @()
@@ -121,7 +121,7 @@ Write-Host "  Extension-IDs:  $($ids -join ', ')"
 Write-Host "  Host-Manifest:  $manifestPath"
 Write-Host ''
 Write-Host 'Nächste Schritte:' -ForegroundColor Yellow
-Write-Host '  1. In chrome://extensions die Lotse-Extension neu laden.'
+Write-Host '  1. In chrome://extensions bzw. edge://extensions die Lotse-Extension neu laden.'
 Write-Host '  2. In den Lotse-Einstellungen «MCP-Brücke aktivieren» einschalten. Das Symbol zeigt dann «MCP».'
 Write-Host '  3. MCP-Server in Claude eintragen:'
 Write-Host ''

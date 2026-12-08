@@ -2,6 +2,7 @@
 
 Alles, was das Entwickler-Dashboard (https://chrome.google.com/webstore/devconsole) abfragt, zum Hineinkopieren.
 Sprache des Eintrags: **Deutsch** (die Oberfläche von Lotse ist deutsch).
+Für Edge Add-ons gelten dieselben Texte; die Unterschiede stehen in [EDGE.md](EDGE.md).
 
 ## Paket
 
@@ -20,7 +21,7 @@ Liest Webseiten und zeigt dir mit Markierungen den Weg. Klickt, tippt und sendet
 **Beschreibung:**
 
 ```
-Lotse bringt Claude ins Seitenpanel von Chrome – als Assistent, der nur liest.
+Lotse bringt Claude ins Seitenpanel deines Browsers – als Assistent, der nur liest.
 
 Lotse prüft Webseiten, Formulare, Admin-Portale und Texte für dich und zeigt dir mit orangen Markierungen,
 wo du klicken oder etwas eintragen musst. Die Aktion führst immer du selbst aus.
@@ -67,7 +68,7 @@ Quellcode (MIT-Lizenz): https://github.com/NicJak/lotse
 | Grosse Werbekachel 1400×560 | `store/marquee-1400x560.png` | nein |
 | Screenshots 1280×800 (1–5) | selbst aufnehmen, siehe unten | mind. 1 |
 
-Die Werbekacheln erzeugt `node scripts/make-store-images.js` neu (braucht ein installiertes Chrome).
+Die Werbekacheln erzeugt `node scripts/make-store-images.js` neu (braucht ein installiertes Chrome oder Edge).
 
 **Screenshots:** Sie müssen Lotse so zeigen, wie es wirklich aussieht. Vorschläge:
 1. Seitenpanel neben einer öffentlichen Seite, mit einer Antwort und einer orangen Markierung in der Seite

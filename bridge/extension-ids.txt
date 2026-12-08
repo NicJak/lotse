@@ -1,3 +1,4 @@
 # Extension-IDs, die die MCP-Brücke starten dürfen, eine pro Zeile (32 Buchstaben a–p).
 # Die ID der Entwicklerversion (Feld «key» in lotse/manifest.json) kommt automatisch dazu.
-# Hier die ID aus dem Chrome Web Store eintragen, sobald sie feststeht:
+# Hier die IDs aus dem Chrome Web Store und aus Edge Add-ons eintragen, sobald sie feststehen
+# (die beiden Stores vergeben verschiedene IDs):

@@ -1,7 +1,7 @@
 {
   "name": "lotse",
   "private": true,
-  "description": "Read-only Browser-Assistent (Chrome-Extension) mit MCP-Brücke für Claude",
+  "description": "Read-only Browser-Assistent (Extension für Chrome und Edge) mit MCP-Brücke für Claude",
   "license": "MIT",
   "engines": {
     "node": ">=22"

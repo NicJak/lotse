@@ -1,14 +1,14 @@
 # Lotse – Read-only Browser-Assistent
 
-Chrome-Extension, mit der Claude Webseiten **liest und reviewt** und dich mit orangen Markierungen
+Browser-Extension für Chrome und Edge, mit der Claude Webseiten **liest und reviewt** und dich mit orangen Markierungen
 durch die Seite führt. Klicken, Tippen und Absenden machst immer du selbst.
 
-- **[lotse/](lotse/)**: die Chrome-Extension (Manifest V3) mit Seitenpanel. Anleitung, Werkzeuge und Sicherheitsmodell stehen in [lotse/README.md](lotse/README.md).
+- **[lotse/](lotse/)**: die Extension (Manifest V3, Chrome und Edge) mit Seitenpanel. Anleitung, Werkzeuge und Sicherheitsmodell stehen in [lotse/README.md](lotse/README.md).
 - **[bridge/](bridge/)**: optionale MCP-Brücke, damit Claude Desktop oder Claude Code die lesenden Werkzeuge im Browser nutzen können.
 
 ## Schnellstart
 
-1. `chrome://extensions` öffnen, **Entwicklermodus** einschalten.
+1. `chrome://extensions` (Edge: `edge://extensions`) öffnen, **Entwicklermodus** einschalten.
 2. **Entpackte Erweiterung laden** klicken und den Ordner **`lotse`** auswählen (nicht den obersten Ordner).
 3. In den Einstellungen ein OpenAI-kompatibles Gateway oder einen Anthropic-API-Schlüssel eintragen,
    oder die MCP-Brücke aktivieren (siehe [lotse/README.md](lotse/README.md)).
@@ -36,15 +36,16 @@ npm test              # Tests: GET-Sperre, OpenAI-Übersetzung, Manifest, Werkze
 npm run build         # Pakete nach dist/
 npm run build:exe     # zusätzlich lotse-bridge.exe (Windows, lädt «postject» per npx)
 npm run icons         # Icons neu erzeugen
-npm run store-images  # Werbekacheln für den Chrome Web Store (braucht Chrome)
+npm run store-images  # Werbekacheln und Store-Logo (braucht Chrome oder Edge)
 ```
 
 Ein Release entsteht automatisch, wenn ein Tag zur Version in `lotse/manifest.json` gepusht wird,
 z. B. `git tag v0.3.0 && git push origin v0.3.0`. Die GitHub-Action baut, testet und hängt die Pakete an.
 
-## Chrome Web Store
+## Chrome Web Store und Edge Add-ons
 
-Texte, Begründungen der Berechtigungen, Angaben zum Datenschutz und Werbebilder für den Store-Eintrag liegen in [store/](store/STORE.md).
+Texte, Begründungen der Berechtigungen, Angaben zum Datenschutz und Werbebilder für den Store-Eintrag liegen in [store/STORE.md](store/STORE.md).
+Was für Edge Add-ons anders ist, steht in [store/EDGE.md](store/EDGE.md). Beide Stores bekommen dasselbe ZIP.
 
 ## Sicherheit und Datenschutz
 

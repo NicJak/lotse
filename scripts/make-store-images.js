@@ -1,7 +1,7 @@
 #!/usr/bin/env node
-// Erzeugt die Werbekacheln für den Chrome Web Store (store/promo-440x280.png, store/marquee-1400x560.png).
-// Rendert eine HTML-Vorlage mit einem lokal installierten Chrome (headless). Kein Netzwerk, keine Abhängigkeiten.
-// Chrome-Pfad überschreibbar mit der Umgebungsvariable CHROME.
+// Erzeugt die Werbekacheln für Chrome Web Store und Edge Add-ons (store/promo-440x280.png, store/marquee-1400x560.png).
+// Rendert eine HTML-Vorlage mit einem lokal installierten Chrome oder Edge (headless). Kein Netzwerk, keine Abhängigkeiten.
+// Browser-Pfad überschreibbar mit der Umgebungsvariable CHROME.
 'use strict';
 const fs = require('fs');
 const os = require('os');
@@ -18,10 +18,13 @@ function findChrome() {
     'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
     process.env.LOCALAPPDATA && path.join(process.env.LOCALAPPDATA, 'Google/Chrome/Application/chrome.exe'),
     '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',
-    '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'
+    '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser',
+    'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    '/Applications/Microsoft Edge.app/Contents/MacOS/Microsoft Edge', '/usr/bin/microsoft-edge'
   ].filter(Boolean);
   const hit = candidates.find((c) => fs.existsSync(c));
-  if (!hit) throw new Error('Chrome nicht gefunden. Pfad mit der Umgebungsvariable CHROME angeben.');
+  if (!hit) throw new Error('Weder Chrome noch Edge gefunden. Pfad mit der Umgebungsvariable CHROME angeben.');
   return hit;
 }
 

@@ -1,5 +1,6 @@
 // make-icons.js – erzeugt die Extension-Icons (16/32/48/128 px) ohne Abhängigkeiten.
 // Motiv: Kompassnadel in einem Ring auf Noser-Orange – «Lotse» weist den Weg.
+// Zusätzlich store/logo-300x300.png für Edge Add-ons.
 // Aufruf: node scripts/make-icons.js
 'use strict';
 const fs = require('fs');
@@ -93,3 +94,7 @@ for (const s of SIZES) {
   fs.writeFileSync(path.join(OUT, `icon-${s}.png`), png(s, render(s)));
   console.log(`icons/icon-${s}.png`);
 }
+const STORE = path.join(__dirname, '..', 'store');
+fs.mkdirSync(STORE, { recursive: true });
+fs.writeFileSync(path.join(STORE, 'logo-300x300.png'), png(300, render(300)));
+console.log('store/logo-300x300.png');

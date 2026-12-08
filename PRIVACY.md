@@ -37,4 +37,4 @@ Dateien entstehen nur, wenn du sie selbst herunterlädst: Bericht (Markdown), Si
 - **Sperrliste:** Auf diesen Domains liest Lotse gar nichts. Voreingestellt sind Webmail, Passwort-Manager und
   Zahlungsdienste; E-Banking und interne Tools selbst ergänzen.
 - **Verlauf:** Löschfrist einstellen, Speichern ausschalten oder Einträge im Panel (🕘) löschen.
-- **Alles löschen:** Extension entfernen. Chrome löscht dann alle lokal gespeicherten Daten von Lotse.
+- **Alles löschen:** Extension entfernen. Der Browser löscht dann alle lokal gespeicherten Daten von Lotse.

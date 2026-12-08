@@ -1,13 +1,13 @@
 # Lotse – Read-only Browser-Assistent
 
-Chrome-Extension (Manifest V3) mit Claude im Seitenpanel – ähnlich wie Claude in Chrome, aber mit einem
+Browser-Extension für Chrome und Edge (Manifest V3) mit Claude im Seitenpanel – ähnlich wie Claude in Chrome, aber mit einem
 bewussten Unterschied: **Lotse kann nur lesen.** Er prüft Seiten (Reviews) und führt dich durch Oberflächen und Einstellungen:
 Er analysiert Seiten und zeigt dir mit orangen Markierungen, wo du klicken oder etwas eintragen musst.
 Die Aktion führst immer du selbst aus.
 
 ## Installation
 
-1. `chrome://extensions` öffnen, oben rechts **Entwicklermodus** einschalten.
+1. `chrome://extensions` (Edge: `edge://extensions`) öffnen, **Entwicklermodus** einschalten.
 2. **Entpackte Erweiterung laden** → diesen Ordner `lotse` wählen.
 3. Die Einstellungsseite öffnet sich. Anbieter wählen:
    - **OpenAI-kompatibles Gateway** (Standard): Basis-URL (z. B. `https://llm-gateway.example.com/v1`),
@@ -33,7 +33,7 @@ Claude Desktop/Code ─stdio─▶ bridge\mcp-server.js ─Named Pipe + Token─
    `powershell -ExecutionPolicy Bypass -File .\install.ps1`
    Das Skript registriert den Native Host nur für deinen Windows-Benutzer, für Chrome und Edge, ohne Admin-Rechte,
    und zeigt die Zeile, die du in Claude Desktop bzw. Claude Code einträgst.
-3. In `chrome://extensions` Lotse neu laden. Danach in den Lotse-Einstellungen **MCP-Brücke aktivieren** einschalten.
+3. In `chrome://extensions` bzw. `edge://extensions` Lotse neu laden. Danach in den Lotse-Einstellungen **MCP-Brücke aktivieren** einschalten.
    Das Symbol zeigt dann «MCP».
 4. Claude Desktop neu starten und z. B. fragen: «Lies den aktiven Tab in Lotse und prüfe das Formular.»
 
@@ -95,7 +95,7 @@ etwas verloren geht. Das Limit schützt vor Endlosschleifen und unerwarteten Kos
 
 **Verlauf und Markdown-Bericht:** Jeder Chat wird nach jeder Antwort lokal gespeichert (höchstens 500 Reviews bzw. 6 MB,
 nach 30 Tagen automatisch gelöscht; Frist einstellbar, Speichern abschaltbar). Bis dahin bleibt der Verlauf über Browser-Neustarts, Reboots und Extension-Updates erhalten;
-beim Entfernen der Extension löscht Chrome ihn. Dagegen hilft **Alle sichern** (JSON-Datei); **Wiederherstellen** führt
+beim Entfernen der Extension löscht der Browser ihn. Dagegen hilft **Alle sichern** (JSON-Datei); **Wiederherstellen** führt
 eine Sicherung mit dem Bestand zusammen (neue Reviews kommen dazu, bei gleichen Reviews gewinnt die neuere Fassung). 🕘 zeigt die bisherigen Reviews: ansehen, als Markdown herunterladen, löschen oder
 **weiterführen** – dann geht der bisherige Verlauf (nur Fragen und Antworten) mit deiner nächsten Nachricht an das Modell,
 und es liest die Seite neu. ⬇ **Bericht** lädt das aktuelle Review als Markdown herunter: Kopf mit Datum, Seite und Modell,
@@ -185,7 +185,7 @@ Bedrohungsmodell und Meldeweg für Lücken: [../SECURITY.md](../SECURITY.md). We
   liegt er nur im Arbeitsspeicher. Eine Verschlüsselung im Browser ohne eigenes Passwort wäre nur Schein; deshalb gibt es sie nicht.
   Einen eigenen Schlüssel mit Ausgabenlimit verwenden.
 - Die **Sperrliste** schützt nur Domains, die darauf stehen. E-Banking und interne Tools musst du selbst eintragen.
-- `chrome://`-Seiten, der Chrome Web Store und PDFs im Viewer lassen sich nicht lesen. Inhalte in iframes (auch von anderen Domains, z. B. im Intune-Portal) werden mitgelesen und erscheinen in `read_page` unter «=== Frame: … ===»; ihre `ref`-Nummern sind lang, weil sie den Frame enthalten.
+- `chrome://`- und `edge://`-Seiten, der Chrome Web Store, Edge Add-ons und PDFs im Viewer lassen sich nicht lesen. Inhalte in iframes (auch von anderen Domains, z. B. im Intune-Portal) werden mitgelesen und erscheinen in `read_page` unter «=== Frame: … ===»; ihre `ref`-Nummern sind lang, weil sie den Frame enthalten.
 
 ## Dateien
 
